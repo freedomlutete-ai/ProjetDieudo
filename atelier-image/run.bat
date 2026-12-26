@@ -4,6 +4,8 @@ rem   run.bat        processeur (CPU)
 rem   run.bat dml    GPU AMD, Intel ou NVIDIA via DirectML
 setlocal
 cd /d "%~dp0"
+rem Un PYTHONPATH externe peut casser pip (truststore injecte deux fois : RecursionError).
+set "PYTHONPATH="
 
 set "PY="
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>&1 && set "PY=py -3"

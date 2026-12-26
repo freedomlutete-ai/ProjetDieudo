@@ -4,6 +4,10 @@ rem   installer.bat        processeur (CPU)
 rem   installer.bat dml    GPU AMD, Intel ou NVIDIA via DirectML
 setlocal
 cd /d "%~dp0"
+rem Python ecrit le rapport en Windows-1252 : sans cela, les accents sont illisibles.
+chcp 1252 >nul
+rem Un PYTHONPATH externe peut casser pip (truststore injecte deux fois : RecursionError).
+set "PYTHONPATH="
 set "MODE=cpu"
 if /i "%~1"=="dml" set "MODE=dml"
 set "PYV=.venv-%MODE%\Scripts\python.exe"
