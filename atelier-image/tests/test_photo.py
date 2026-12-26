@@ -95,6 +95,29 @@ def test_face_mix_zero_leaves_image_untouched(scene):
     assert not np.array_equal(changed, scene) and "classique" in engine or mm.find_model("face")
 
 
+def test_no_automatic_sharpening_before_ai_upscale(scene, monkeypatch):
+    """La netteté avant un modèle IA déforme les visages ; un réglage explicite reste respecté."""
+    monkeypatch.setattr(mm, "upscaler", lambda: object())
+    monkeypatch.setattr(pp, "upscale", lambda rgb, s, progress=None: (rgb.repeat(s, 0).repeat(s, 1), "test"))
+
+    def sharpened(**options):
+        return any("netteté" in s for s in pp.restore_photo(scene, {"type": "scene", "face": 0, **options})[1]["steps"])
+
+    assert not sharpened(scale=4)
+    assert sharpened(scale=4, deblur=0.4)
+    assert sharpened(scale=1)
+
+
+def test_face_model_reads_source_and_stays_aligned(monkeypatch):
+    source = cv2.GaussianBlur(np.random.default_rng(3).integers(0, 255, (80, 80, 3), np.uint8), (0, 0), 3)
+    enlarged = cv2.resize(source, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+    monkeypatch.setattr(mm, "face_restorer", lambda: lambda face: face)
+    face = faces.Face((80, 80, 160, 160), faces.FFHQ_TEMPLATE * 0.5 + 32)
+    out, _ = faces.restore(np.zeros_like(enlarged), [face], 1.0, source)
+    centre = np.s_[120:200, 120:200]
+    assert psnr(out[centre], enlarged[centre]) > 35  # contenu de la source, sans décalage
+
+
 def test_deskew_suggestion_corrects_rotation():
     page = np.full((600, 600, 3), 255, np.uint8)
     for y in range(120, 500, 60):

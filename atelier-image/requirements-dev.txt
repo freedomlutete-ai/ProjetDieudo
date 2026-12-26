@@ -1,4 +1,4 @@
--r requirements.txt
+# À installer après run.bat. Ne pas inclure requirements.txt : onnxruntime écraserait la version DirectML.
 pytest>=8
 httpx>=0.27
 onnx>=1.16

@@ -14,7 +14,7 @@ Installer Python 3.11 ou plus récent, puis double-cliquer sur **`installer.bat`
 
 GPU AMD, Intel ou NVIDIA : `run.bat dml` (environnement séparé avec `onnxruntime-directml`).
 
-> Testé sous Linux. La disponibilité des paquets Windows x64 a été vérifiée (Python 3.11 et 3.13), mais `run.bat` et DirectML **n'ont pas été exécutés sur un PC Windows**.
+> Testé sous Linux et sous Windows 11 (Python 3.11), en mode processeur et DirectML (Radeon RX 6800 : photo de 640×418 avec 5 visages, ×4, 1,5 s contre 9,4 s sur le processeur).
 
 Lancement manuel (tous systèmes) :
 
@@ -118,4 +118,4 @@ backend/image_io.py         lecture sûre et exports
 frontend/                   interface HTML / CSS / JavaScript sans compilation
 ```
 
-Ordre de la chaîne photo : teinte (noir et blanc / sépia) → artefacts → débruitage → netteté → agrandissement → visages → couleurs → grain.
+Ordre de la chaîne photo : teinte (noir et blanc / sépia) → artefacts → débruitage → netteté (omise par défaut avant un agrandissement IA) → agrandissement → visages → couleurs → grain.

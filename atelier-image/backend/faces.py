@@ -63,25 +63,33 @@ def _haar(small, ratio) -> list[Face]:
     return [Face(tuple(int(round(v / ratio)) for v in box), None) for box in list(found)[:MAX_FACES]]
 
 
-def restore(rgb: np.ndarray, faces: list[Face], mix: float) -> tuple[np.ndarray, str]:
-    """Restaure chaque visage ; `mix` (0..1) dose le résultat contre l'original."""
+def restore(rgb: np.ndarray, faces: list[Face], mix: float,
+            source: np.ndarray | None = None) -> tuple[np.ndarray, str]:
+    """Restaure chaque visage ; `mix` (0..1) dose le résultat contre `rgb`.
+
+    `source` : image avant agrandissement, lue par le modèle à la place de `rgb`."""
     if not faces or mix <= 0:
         return rgb, "aucune"
     model = mm.face_restorer()
     out, used_model = rgb.copy(), False
     for face in faces:
         if model is not None and face.landmarks is not None:
-            used_model |= _restore_aligned(out, face.landmarks, model, mix)
+            used_model |= _restore_aligned(out, face.landmarks, model, mix,
+                                           rgb if source is None else source)
         else:
             _enhance_box(out, face.box, mix)
     return out, "modèle IA" if used_model else "renforcement classique (sans modèle IA)"
 
 
-def _restore_aligned(image, landmarks, model, mix) -> bool:
+def _restore_aligned(image, landmarks, model, mix, source) -> bool:
     matrix, _ = cv2.estimateAffinePartial2D(landmarks, FFHQ_TEMPLATE, method=cv2.LMEDS)
     if matrix is None:
         return False
-    aligned = cv2.warpAffine(image, matrix, (512, 512), flags=cv2.INTER_LANCZOS4,
+    scale = image.shape[0] // source.shape[0]
+    from_source = matrix.copy()
+    from_source[:, 2] += matrix[:, :2].sum(1) * (scale - 1) / 2  # centres de pixels
+    from_source[:, :2] *= scale
+    aligned = cv2.warpAffine(source, from_source, (512, 512), flags=cv2.INTER_LANCZOS4,
                              borderMode=cv2.BORDER_REFLECT_101)
     restored = model(aligned)
     mask = np.zeros((512, 512), np.float32)

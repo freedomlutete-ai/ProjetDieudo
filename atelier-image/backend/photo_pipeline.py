@@ -248,6 +248,9 @@ def restore_photo(
         progress(0.15, "Débruitage")
         out = denoise(out, o["denoise"])
         steps.append("débruitage adaptatif")
+    scale = safe_scale(out.shape[1], out.shape[0], o["scale"])
+    if options.get("deblur") is None and scale > 1 and mm.upscaler() is not None:
+        o["deblur"] = 0.0  # le modèle IA rend déjà net : l'accentuer avant déforme les visages
     if o["deblur"] > 0:
         progress(0.3, "Netteté")
         out = deblur(out, o["deblur"])
@@ -257,7 +260,7 @@ def restore_photo(
     # faux positifs créés par le renforcement des textures.
     found, detector = faces.detect(out) if o["face"] > 0 else ([], "")
 
-    scale = safe_scale(out.shape[1], out.shape[0], o["scale"])
+    source = out
     if scale != o["scale"]:
         warnings.append(f"×{o['scale']} dépasserait la taille sûre : ×{scale} appliqué.")
     if scale > 1:
@@ -271,7 +274,7 @@ def restore_photo(
         found = [f.scaled(scale) for f in found] if found else faces.detect(out)[0]
         face_count = len(found)
         if found:
-            out, engine = faces.restore(out, found, o["face"])
+            out, engine = faces.restore(out, found, o["face"], source)
             steps.append(f"{face_count} visage(s), {engine}, mixage {round(o['face'] * 100)} % ({detector})")
 
     if o["color"] > 0:
