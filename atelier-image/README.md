@@ -42,7 +42,25 @@ Le premier fichier `.onnx` de chaque dossier (ordre alphabétique) est utilisé.
 
 Licences des projets d'origine, à vérifier avant tout usage : [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3), [GFPGAN](https://github.com/TencentARC/GFPGAN) (Apache-2.0 avec composants tiers), [CodeFormer](https://github.com/sczhou/CodeFormer) (**usage non commercial**, S-Lab License).
 
-Les auteurs publient surtout des poids PyTorch (`.pth`) ; les conversions ONNX disponibles viennent de tiers. N'en télécharger que depuis une source de confiance. La chaîne a été testée avec des modèles ONNX de synthèse, **pas encore avec les vrais poids**.
+### Installation des modèles testés
+
+```bash
+.venv-cpu\Scripts\python scripts\download_models.py            # rapide + visages
+.venv-cpu\Scripts\python scripts\download_models.py --detail   # agrandissement plus lourd
+```
+
+Les fichiers viennent d'un dépôt **tiers**, [openpixels-app/browser-models](https://huggingface.co/openpixels-app/browser-models), qui documente leur conversion depuis les poids officiels. Le script fige le commit et vérifie les empreintes SHA-256. **GFPGAN** contient des composants à usage non commercial : lire sa licence avant toute exploitation commerciale.
+
+### Ce que les essais ont montré
+
+Mesures sous Linux, 4 cœurs, sans GPU, sur une photo de test de 256×256 dégradée (flou, bruit, JPEG qualité 25, sépia) :
+
+| Configuration | Durée ×4 | Mémoire au pic |
+|---|---|---|
+| Real-ESRGAN rapide + GFPGAN | 3 s | 1,3 Go |
+| Real-ESRGAN x4plus + GFPGAN | 13 s | 2,4 Go |
+
+Visuellement, les modèles rendent les yeux et la bouche bien plus lisibles. En **fidélité mesurée**, ils s'éloignent davantage de l'original : sur une photo nette réduite ×4 puis agrandie, PSNR de 23,5 dB (rapide) et 23,8 dB (x4plus), contre 26,1 dB pour le traitement interne et 25,6 dB en bicubique. Ils dessinent des détails plausibles, qui ne sont pas forcément ceux de l'original. Un seul essai sur une seule image : ce n'est pas un comparatif général.
 
 ## Vérifier l'installation et le CPU / GPU
 
