@@ -1,0 +1,6 @@
+__pycache__/
+.venv*/
+workspace/
+.pytest_cache/
+models/upscale/*.onnx
+models/face/*.onnx

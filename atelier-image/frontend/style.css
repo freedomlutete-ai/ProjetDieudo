@@ -1,0 +1,50 @@
+:root { --bg:#f4f4f1; --panel:#fff; --text:#1d1f21; --muted:#5d6167; --line:#d8d8d2; --accent:#1f5f8b; --on-accent:#fff; --danger:#a8261c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#141618; --panel:#1e2124; --text:#e9eaeb; --muted:#a4a9af; --line:#34383d; --accent:#7fbbe3; --on-accent:#10202c; --danger:#ff9187; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+header { display:flex; gap:16px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+h1 { font-size:18px; margin:0; } h2 { font-size:14px; margin:0 0 8px; }
+main { display:grid; grid-template-columns:320px minmax(0,1fr); gap:16px; padding:16px; }
+@media (max-width:800px) { main { grid-template-columns:1fr; } }
+aside, #workspace { display:flex; flex-direction:column; gap:12px; min-width:0; }
+aside section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+button, select, input[type=number] { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:6px 10px; }
+button { cursor:pointer; } button:disabled { opacity:.45; cursor:default; }
+button.primary, button.on, nav button[aria-selected=true] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+label { display:flex; flex-direction:column; gap:4px; } label.check { flex-direction:row; align-items:center; }
+label.range output { color:var(--muted); }
+.row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.toolbar { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.toolbar label { flex-direction:row; align-items:center; }
+.muted { color:var(--muted); margin:0; font-size:13px; }
+#message { color:var(--danger); margin:0; }
+.drop { border:2px dashed var(--line); border-radius:8px; padding:18px; text-align:center; cursor:pointer; background:var(--panel); }
+.drop.over { border-color:var(--accent); }
+#queue { list-style:none; margin:0; padding:0; max-height:220px; overflow:auto; }
+#queue li { display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; margin-bottom:4px; background:var(--panel); cursor:pointer; }
+#queue li.selected { border-color:var(--accent); box-shadow:inset 3px 0 0 var(--accent); }
+#queue .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#queue progress { grid-column:1 / -1; width:100%; height:5px; }
+.stage { display:flex; flex-direction:column; align-items:center; gap:8px; }
+#view-side { flex-direction:row; align-items:flex-start; } #view-side figure { flex:1; min-width:0; margin:0; text-align:center; }
+.frame { position:relative; display:inline-block; max-width:100%; line-height:0; touch-action:none;
+  background:repeating-conic-gradient(#8883 0 25%, transparent 0 50%) 0 0/18px 18px; }
+.frame img { max-width:100%; max-height:62vh; height:auto; user-select:none; }
+.compare #after { width:auto; }
+.compare #before { position:absolute; inset:0; width:100%; height:100%; max-height:none; }
+#divider { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 3px #000; pointer-events:none; }
+.tag { position:absolute; top:8px; line-height:1.4; padding:1px 8px; border-radius:4px; background:#000a; color:#fff; font-size:12px; }
+.tag.left { left:8px; } .tag.right { right:8px; }
+#split { width:min(600px,100%); }
+#crop-box { position:absolute; border:2px dashed #fff; box-shadow:0 0 0 9999px #0007; pointer-events:none; }
+#view-source .frame { overflow:hidden; cursor:crosshair; }
+#loupes { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; } #loupes figure { margin:0; text-align:center; }
+#loupes canvas { width:min(360px,42vw); height:auto; aspect-ratio:1; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+#loupes p { width:100%; text-align:center; }
+#result { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; }
+#report { white-space:pre-line; margin-top:0; }
+#downloads a { border:1px solid var(--accent); border-radius:6px; padding:6px 12px; color:var(--accent); text-decoration:none; }

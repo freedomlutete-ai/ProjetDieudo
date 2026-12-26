@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier Image</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Atelier Image</h1>
+  <nav role="tablist">
+    <button role="tab" id="tab-photo" aria-selected="true">Labo Photo</button>
+    <button role="tab" id="tab-vector" aria-selected="false">Vectorisation</button>
+  </nav>
+  <span id="engine" class="muted"></span>
+</header>
+<main>
+  <aside>
+    <label id="drop" class="drop">
+      <strong>Déposer des images</strong>
+      <span class="muted">ou cliquer (PNG, JPEG, WebP, BMP, TIFF)</span>
+      <input id="files" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" multiple hidden>
+    </label>
+    <ul id="queue" aria-label="File d'attente"></ul>
+
+    <section id="options-photo">
+      <h2>Restauration</h2>
+      <label>Type <select id="type">
+        <option value="auto">Détection automatique</option>
+        <option value="portrait">Portrait / visage</option>
+        <option value="archive">Archive / photo ancienne</option>
+        <option value="scene">Scène / paysage</option>
+        <option value="compression">Capture / compression lourde</option>
+      </select></label>
+      <p id="analysis" class="muted"></p>
+      <label>Agrandissement <select id="scale">
+        <option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option>
+      </select></label>
+      <label class="check"><input type="checkbox" id="manual"> Réglages manuels</label>
+      <div id="sliders" hidden></div>
+      <label class="range">Restauration des visages <output id="face-out">60 %</output>
+        <input type="range" id="face" min="0" max="100" value="60"></label>
+      <label class="check"><input type="checkbox" id="face-auto" checked> Dosage selon le type détecté</label>
+    </section>
+
+    <section id="options-vector" hidden>
+      <h2>Vectorisation</h2>
+      <label>Preset <select id="preset">
+        <option value="logo">Logo</option>
+        <option value="illustration">Illustration</option>
+        <option value="lineart">Trait / signature</option>
+        <option value="poster">Effet vecteur / affiche</option>
+      </select></label>
+      <label>Couleurs (vide = preset) <input type="number" id="colors" min="2" max="64"></label>
+      <label>Filtre des petites taches (vide = preset) <input type="number" id="speckle" min="0" max="100"></label>
+      <label>PNG HD <select id="png-scale">
+        <option value="1">×1</option><option value="2" selected>×2</option><option value="4">×4</option><option value="8">×8</option>
+      </select></label>
+    </section>
+
+    <section>
+      <h2>Recadrage et redressement</h2>
+      <div class="row">
+        <button id="rot-left" title="Pivoter à gauche">⟲ 90°</button>
+        <button id="rot-right" title="Pivoter à droite">⟳ 90°</button>
+        <button id="auto-angle">Redresser auto</button>
+      </div>
+      <label class="range">Angle <output id="angle-out">0°</output>
+        <input type="range" id="angle" min="-15" max="15" step="0.1" value="0"></label>
+      <div class="row">
+        <button id="crop-reset">Annuler le recadrage</button>
+      </div>
+      <p class="muted">Tracez un rectangle sur l'aperçu pour recadrer.</p>
+    </section>
+
+    <button id="run" class="primary" disabled>Traiter l'image</button>
+    <button id="run-all" disabled>Traiter toute la file</button>
+    <p id="message" role="alert"></p>
+  </aside>
+
+  <section id="workspace">
+    <div class="toolbar">
+      <div class="row" role="radiogroup" aria-label="Affichage">
+        <button data-view="source" class="on">Source / recadrage</button>
+        <button data-view="slider">Curseur avant/après</button>
+        <button data-view="side">Côte à côte</button>
+      </div>
+      <label>Loupe <select id="zoom"><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select></label>
+    </div>
+
+    <div id="view-source" class="stage">
+      <div class="frame"><img id="source" alt="Image source" draggable="false"><div id="crop-box" hidden></div></div>
+    </div>
+    <div id="view-slider" class="stage" hidden>
+      <div class="frame compare">
+        <img id="after" alt="Après">
+        <img id="before" alt="Avant">
+        <div id="divider"></div>
+        <span class="tag left">Avant</span><span class="tag right">Après</span>
+      </div>
+      <input type="range" id="split" min="0" max="100" value="50" aria-label="Position du curseur avant/après">
+    </div>
+    <div id="view-side" class="stage" hidden>
+      <figure><figcaption>Avant</figcaption><div class="frame"><img id="side-before" alt="Avant"></div></figure>
+      <figure><figcaption>Après</figcaption><div class="frame"><img id="side-after" alt="Après"></div></figure>
+    </div>
+
+    <div id="loupes" hidden>
+      <figure><figcaption>Loupe avant</figcaption><canvas id="loupe-before" width="360" height="360"></canvas></figure>
+      <figure><figcaption>Loupe après</figcaption><canvas id="loupe-after" width="360" height="360"></canvas></figure>
+      <p class="muted">Survolez ou touchez l'image (yeux, contours) : les deux loupes montrent la même zone.</p>
+    </div>
+
+    <div id="result" hidden>
+      <p id="report"></p>
+      <div class="row" id="downloads"></div>
+      <label class="range" id="quality-row">Qualité JPG <output id="quality-out">92</output>
+        <input type="range" id="quality" min="50" max="100" value="92"></label>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
