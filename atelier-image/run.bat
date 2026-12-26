@@ -30,6 +30,8 @@ if not exist "%VENV%\ok.txt" (
   echo ok> "%VENV%\ok.txt"
 )
 
+if defined ATELIER_INSTALL_ONLY exit /b 0
+
 set "ATELIER_OPEN=1"
 "%VENV%\Scripts\python.exe" -m backend.main
 if errorlevel 1 goto :erreur

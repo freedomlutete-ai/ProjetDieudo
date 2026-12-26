@@ -1,10 +1,12 @@
 """API locale et interface. Lancement : python -m backend.main"""
 
 import io
+import json
 import logging
 import os
 import re
 import threading
+import urllib.request
 import webbrowser
 import zipfile
 from contextlib import asynccontextmanager
@@ -214,6 +216,15 @@ def download_zip(ids: str, fmt: str = "png", quality: int = 92):
     return _download(out.getvalue(), "application/zip", "atelier-image.zip")
 
 
+def already_running(url: str) -> bool:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # jamais de proxy
+    try:
+        with opener.open(f"{url}/api/status", timeout=2) as response:
+            return "providers_selected" in json.load(response)
+    except (OSError, ValueError):
+        return False
+
+
 app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
 
 
@@ -222,6 +233,10 @@ if __name__ == "__main__":
 
     port = int(os.environ.get("ATELIER_PORT", "8765"))
     url = f"http://127.0.0.1:{port}"
+    if already_running(url):  # second clic sur le raccourci : on rouvre la page
+        print(f"\n  Atelier Image tourne deja : {url}\n")
+        webbrowser.open(url)
+        raise SystemExit(0)
     print(f"\n  Atelier Image : {url}   (Ctrl+C pour arreter)\n")
     if os.environ.get("ATELIER_OPEN") == "1":
         threading.Timer(1.5, webbrowser.open, [url]).start()

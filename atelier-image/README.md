@@ -3,6 +3,10 @@
 Application web **locale** pour Windows 11 : vectorisation (SVG / PDF / PNG) et restauration de photos.
 Rien n'est envoyé sur Internet : le serveur n'écoute que sur `127.0.0.1`.
 
+## Installer sous Windows (avec raccourci sur le bureau)
+
+Installer Python 3.11 ou plus récent, puis double-cliquer sur **`installer.bat`** (`installer.bat dml` pour un GPU). Il installe les dépendances, propose les modèles d'IA, lance les vérifications, écrit `rapport-installation.txt` et crée le raccourci « Atelier Image ».
+
 ## Lancer sous Windows
 
 1. Installer **Python 3.11 ou plus récent** (64 bits) depuis python.org.
