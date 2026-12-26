@@ -1,0 +1,11 @@
+__pycache__/
+.venv*/
+workspace/
+.pytest_cache/
+models/upscale/*.onnx
+models/face/*.onnx
+models/upscale/*.inactif
+models/upscale/*.part
+models/face/*.part
+atelier.ico
+rapport-installation.txt
